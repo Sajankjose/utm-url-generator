@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTM URL Generator</title>
+  <style>
+    :root {
+      --primary: #07877B;
+      --primary-dark: #056b62;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #6b7280;
+      --border: #d9e2e1;
+      --error: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f4fbfa, #eef4f4);
+      color: var(--text);
+    }
+    .wrapper { max-width: 980px; margin: 0 auto; padding: 32px 16px; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .header h1 { margin: 0 0 8px; font-size: 30px; color: var(--primary); }
+    .header p { margin: 0; color: var(--muted); font-size: 15px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(7, 135, 123, 0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .section-title { margin: 0 0 16px; font-size: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-weight: 700; font-size: 14px; }
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(7, 135, 123, 0.12);
+    }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    button, .download-link {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .primary { background: var(--primary); color: #fff; }
+    .primary:hover { background: var(--primary-dark); }
+    .secondary { background: #e8f4f3; color: var(--primary-dark); }
+    .secondary:hover { background: #d7eeee; }
+    .output {
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      display: none;
+    }
+    .output h2 { font-size: 18px; margin: 0 0 10px; }
+    .url-box {
+      background: #f7fbfb;
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      word-break: break-all;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .message {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--primary-dark);
+      display: none;
+    }
+    .error {
+      color: var(--error);
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.5;
+    }
+    .csv-info {
+      background: #f7fbfb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+    code {
+      background: #eef7f6;
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: var(--primary-dark);
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 24px; }
+      .card { padding: 18px; }
+      button, .download-link { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrapper">
+    <section class="header">
+      <h1>UTM URL Generator</h1>
+      <p>Create single or bulk campaign URLs with UTM and internal tracking fields.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Single URL Generator</h2>
+      <form id="utmForm">
+        <div class="grid">
+          <div class="field full">
+            <label for="baseUrl">Page URL *</label>
+            <input id="baseUrl" type="url" placeholder="https://www.example.com/landing-page" required />
+            <div class="hint">Only Page URL is mandatory. Blank fields will be added as NULL.</div>
+          </div>
+
+          <div class="field">
+            <label for="channel">Channel</label>
+            <select id="channel">
+              <option value="">Select channel</option>
+              <option value="email">Email</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="sms">SMS</option>
+              <option value="push">Mobile Push</option>
+              <option value="social">Social</option>
+              <option value="branch">Branch</option>
+              <option value="qr">QR Code</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field"><label for="medium">Medium</label><input id="medium" type="text" placeholder="email / whatsapp / cpc / qr" /></div>
+          <div class="field"><label for="campaignName">Campaign Name</label><input id="campaignName" type="text" placeholder="nri_callback_campaign" /></div>
+          <div class="field"><label for="stateName">State Name</label><input id="stateName" type="text" placeholder="Kerala" /></div>
+          <div class="field"><label for="regionalCode">Regional Code</label><input id="regionalCode" type="text" placeholder="R001" /></div>
+          <div class="field"><label for="locationCode">Location Code</label><input id="locationCode" type="text" placeholder="L001" /></div>
+          <div class="field"><label for="name">Name</label><input id="name" type="text" placeholder="Sajan Jose" /></div>
+          <div class="field"><label for="designation">Designation</label><input id="designation" type="text" placeholder="Chief Manager" /></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Generate URL</button>
+          <button type="button" class="secondary" id="copyBtn">Copy URL</button>
+          <button type="button" class="secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div class="output" id="outputArea">
+          <h2>Generated URL</h2>
+          <div id="generatedUrl" class="url-box"></div>
+          <div id="copyMessage" class="message">URL copied successfully.</div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Bulk CSV Generator</h2>
+      <div class="field full">
+        <label for="csvFile">Upload CSV File</label>
+        <input id="csvFile" type="file" accept=".csv" />
+        <div class="hint">Blank cells will be treated as <strong>NULL</strong> in the output CSV and generated URL.</div>
+      </div>
+
+      <div class="csv-info">
+        CSV columns:
+        <code>url</code>, <code>channel</code>, <code>medium</code>, <code>campaign_name</code>,
+        <code>state_name</code>, <code>regional_code</code>, <code>location_code</code>,
+        <code>name</code>, <code>designation</code>.
+        <br />
+        Output CSV will include all uploaded fields plus a new <code>generated_url</code> field.
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="processCsvBtn">Generate Output CSV</button>
+        <a class="download-link secondary" id="downloadCsvBtn" style="display:none;">Download Output CSV</a>
+      </div>
+
+      <div id="csvError" class="error"></div>
+      <div id="csvMessage" class="message"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('utmForm');
+    const outputArea = document.getElementById('outputArea');
+    const generatedUrlBox = document.getElementById('generatedUrl');
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const errorBox = document.getElementById('error');
+    const copyMessage = document.getElementById('copyMessage');
+    const csvFile = document.getElementById('csvFile');
+    const processCsvBtn = document.getElementById('processCsvBtn');
+    const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+    const csvError = document.getElementById('csvError');
+    const csvMessage = document.getElementById('csvMessage');
+
+    const csvColumns = ['url','channel','medium','campaign_name','state_name','regional_code','location_code','name','designation'];
+
+    function cleanValue(value) { return String(value || '').trim(); }
+    function normalizeValue(value) { const cleaned = cleanValue(value); return cleaned === '' ? 'NULL' : cleaned; }
+    function addParam(params, key, value) { params.set(key, normalizeValue(value)); }
+
+    function buildGeneratedUrl(data) {
+      const baseValue = cleanValue(data.url);
+      if (!baseValue || baseValue === 'NULL') throw new Error('URL is missing.');
+      let url;
+      try { url = new URL(baseValue); } catch (e) { throw new Error('Invalid URL: ' + baseValue); }
+      const params = url.searchParams;
+      addParam(params, 'utm_source', data.channel);
+      addParam(params, 'utm_medium', data.medium);
+      addParam(params, 'utm_campaign', data.campaign_name);
+      addParam(params, 'state', data.state_name);
+      addParam(params, 'regional_code', data.regional_code);
+      addParam(params, 'location_code', data.location_code);
+      addParam(params, 'name', data.name);
+      addParam(params, 'designation', data.designation);
+      return url.toString();
+    }
+
+    function showError(box, message) { box.textContent = message; box.style.display = 'block'; }
+    function clearError(box) { box.textContent = ''; box.style.display = 'none'; }
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      clearError(errorBox);
+      copyMessage.style.display = 'none';
+
+      const data = {
+        url: document.getElementById('baseUrl').value,
+        channel: document.getElementById('channel').value,
+        medium: document.getElementById('medium').value,
+        campaign_name: document.getElementById('campaignName').value,
+        state_name: document.getElementById('stateName').value,
+        regional_code: document.getElementById('regionalCode').value,
+        location_code: document.getElementById('locationCode').value,
+        name: document.getElementById('name').value,
+        designation: document.getElementById('designation').value
+      };
+
+      try {
+        generatedUrlBox.textContent = buildGeneratedUrl(data);
+        outputArea.style.display = 'block';
+      } catch (e) {
+        showError(errorBox, e.message);
+        outputArea.style.display = 'none';
+      }
+    });
+
+    copyBtn.addEventListener('click', async function() {
+      const url = generatedUrlBox.textContent.trim();
+      if (!url) { showError(errorBox, 'Please generate a URL first.'); return; }
+      try {
+        await navigator.clipboard.writeText(url);
+        clearError(errorBox);
+        copyMessage.style.display = 'block';
+      } catch (e) {
+        showError(errorBox, 'Copy failed. Please select and copy the URL manually.');
+      }
+    });
+
+    resetBtn.addEventListener('click', function() {
+      form.reset();
+      generatedUrlBox.textContent = '';
+      outputArea.style.display = 'none';
+      copyMessage.style.display = 'none';
+      clearError(errorBox);
+    });
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], current = '', insideQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i], next = text[i + 1];
+        if (char === '"' && insideQuotes && next === '"') { current += '"'; i++; }
+        else if (char === '"') { insideQuotes = !insideQuotes; }
+        else if (char === ',' && !insideQuotes) { row.push(current); current = ''; }
+        else if ((char === '\n' || char === '\r') && !insideQuotes) {
+          if (char === '\r' && next === '\n') i++;
+          row.push(current);
+          if (row.some(cell => cleanValue(cell) !== '')) rows.push(row);
+          row = []; current = '';
+        } else { current += char; }
+      }
+      row.push(current);
+      if (row.some(cell => cleanValue(cell) !== '')) rows.push(row);
+      return rows;
+    }
+
+    function toCsvValue(value) {
+      const stringValue = String(value ?? '');
+      if (/[",\n\r]/.test(stringValue)) return '"' + stringValue.replace(/"/g, '""') + '"';
+      return stringValue;
+    }
+
+    function convertRowsToCsv(rows) { return rows.map(row => row.map(toCsvValue).join(',')).join('\n'); }
+
+    processCsvBtn.addEventListener('click', function() {
+      clearError(csvError);
+      csvMessage.style.display = 'none';
+      downloadCsvBtn.style.display = 'none';
+
+      const file = csvFile.files[0];
+      if (!file) { showError(csvError, 'Please upload a CSV file first.'); return; }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const parsed = parseCsv(event.target.result);
+          if (parsed.length < 2) throw new Error('CSV should contain a header row and at least one data row.');
+
+          const headers = parsed[0].map(h => cleanValue(h).toLowerCase());
+          const missing = csvColumns.filter(col => !headers.includes(col));
+          if (missing.length > 0) throw new Error('Missing required columns: ' + missing.join(', '));
+
+          const outputHeaders = [...headers, 'generated_url'];
+          const outputRows = [outputHeaders];
+          let successCount = 0, errorCount = 0;
+
+          for (let i = 1; i < parsed.length; i++) {
+            const row = parsed[i];
+            const data = {};
+            headers.forEach((header, index) => { data[header] = normalizeValue(row[index]); });
+
+            let generatedUrl = '';
+            try {
+              generatedUrl = buildGeneratedUrl(data);
+              successCount++;
+            } catch (e) {
+              generatedUrl = 'ERROR - ' + e.message;
+              errorCount++;
+            }
+
+            const normalizedRow = headers.map(header => data[header] || 'NULL');
+            normalizedRow.push(generatedUrl);
+            outputRows.push(normalizedRow);
+          }
+
+          const outputCsv = convertRowsToCsv(outputRows);
+          const blob = new Blob([outputCsv], { type: 'text/csv;charset=utf-8;' });
+          const outputUrl = URL.createObjectURL(blob);
+
+          downloadCsvBtn.href = outputUrl;
+          downloadCsvBtn.download = 'utm_generated_output.csv';
+          downloadCsvBtn.style.display = 'inline-block';
+          csvMessage.textContent = 'CSV processed. Success: ' + successCount + ', Errors: ' + errorCount + '.';
+          csvMessage.style.display = 'block';
+        } catch (e) {
+          showError(csvError, e.message);
+        }
+      };
+      reader.onerror = function() { showError(csvError, 'Unable to read the uploaded CSV file.'); };
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
